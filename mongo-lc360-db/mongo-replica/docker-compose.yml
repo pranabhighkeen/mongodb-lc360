@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  mongo1:
+    image: mongo:7.0
+    container_name: mongo1
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: rootpass
+    volumes:
+      - mongo1_data:/data/db
+      - ./mongo-keyfile:/etc/mongo-keyfile:ro
+    command: mongod --replSet rs0 --auth --keyFile /etc/mongo-keyfile --bind_ip_all
+    networks:
+      mongo-cluster:
+        aliases: [mongo1]
+
+  mongo2:
+    image: mongo:7.0
+    container_name: mongo2
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo2_data:/data/db
+      - ./mongo-keyfile:/etc/mongo-keyfile:ro
+    command: mongod --replSet rs0 --auth --keyFile /etc/mongo-keyfile --bind_ip_all
+    networks:
+      mongo-cluster:
+        aliases: [mongo2]
+
+  mongo3:
+    image: mongo:7.0
+    container_name: mongo3
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo3_data:/data/db
+      - ./mongo-keyfile:/etc/mongo-keyfile:ro
+    command: mongod --replSet rs0 --auth --keyFile /etc/mongo-keyfile --bind_ip_all
+    networks:
+      mongo-cluster:
+        aliases: [mongo3]
+
+volumes:
+  mongo1_data:
+  mongo2_data:
+  mongo3_data:
+
+networks:
+  mongo-cluster:
+    driver: bridge
